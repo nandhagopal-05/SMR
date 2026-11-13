@@ -97,22 +97,91 @@ Update the paths in your local configuration to point to your dataset split file
 
 Dataset images, labels, and generated cache files are not included in this repository.
 
-## Installation
 
-Clone the repository:
+## Environment Setup
+
+SMR provides two dependency configuration files, `environment.yml` and `requirements.txt`, to facilitate environment installation and reproducibility.
+
+- **environment.yml:** Recommended Conda environment configuration, including Python and the required packages.
+- **requirements.txt:** Python package dependencies for installation using pip.
+
+### 1. Prerequisites
+
+Before installing SMR, ensure that the following software and hardware requirements are available:
+
+- Git
+- Anaconda or Miniconda
+- Python (provided through the Conda environment)
+- NVIDIA GPU (recommended for GPU-accelerated training)
+- Compatible NVIDIA GPU driver and CUDA-enabled PyTorch installation
+
+### 2. Clone the Repository
+
+Clone the SMR repository from GitHub:
 
 ```bash
 git clone https://github.com/nandhagopal-05/SMR.git
+```
+
+Navigate to the project directory:
+
+```bash
 cd SMR
 ```
 
-Install the required dependencies:
+### 3. Create the Conda Environment
+
+The recommended installation method is to use the provided `environment.yml` file.
+
+```bash
+conda env create -f environment.yml
+```
+
+This command creates the Conda environment using the dependencies and package versions specified in the configuration file.
+
+### 4. Activate the Environment
+
+Activate the newly created environment:
+
+```bash
+conda activate newmodel
+```
+
+### 5. Verify the Installation
+
+Check the installed Python version:
+
+```bash
+python --version
+```
+
+Verify the PyTorch installation:
+
+```bash
+python -c "import torch; print('PyTorch version:', torch.__version__)"
+```
+
+Check CUDA availability:
+
+```bash
+python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
+```
+
+Check GPU information:
+
+```bash
+python -c "import torch; print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'No GPU detected')"
+```
+
+### 6. Alternative Installation Using requirements.txt
+
+If you prefer an existing Python environment instead of creating a new Conda environment, install the dependencies using:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Use a compatible PyTorch and CUDA environment for GPU training.
+**Note:** The `requirements.txt` file installs Python packages only. It does not independently configure the Conda environment or guarantee a compatible CUDA and PyTorch setup.
 
 ## Pretrained Weights
 
