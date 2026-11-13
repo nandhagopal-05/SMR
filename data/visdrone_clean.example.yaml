@@ -1,0 +1,9 @@
+# VisDrone dataset configuration template.
+# Replace these paths with the locations of your own split files.
+
+train: /path/to/VisDrone_ESOD_Clean/split/train.txt
+val: /path/to/VisDrone_ESOD_Clean/split/val.txt
+test: /path/to/VisDrone_ESOD_Clean/split/test-dev.txt
+
+nc: 10
+names: ['pedestrian', 'people', 'bicycle', 'car', 'van', 'truck', 'tricycle', 'awning-tricycle', 'bus', 'motor']

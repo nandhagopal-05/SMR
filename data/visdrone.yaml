@@ -1,0 +1,17 @@
+# train and val data as 1) directory: path/images/, 2) file: path/images.txt, or 3) list: [path1/images/, path2/images/]
+train: G:/Model_2/VisDrone/split/train.txt
+val: G:/Model_2/VisDrone/split/val.txt
+test: G:/Model_2/VisDrone/split/test-challenge.txt
+
+# number of classes
+nc: 10
+
+# class names
+# names: ['person']
+names: ['pedestrian', 'people', 'bicycle', 'car', 'van', 'truck', 'tricycle', 'awning-tricycle', 'bus', 'motor']
+
+# Print classes
+# with open('data/coco.yaml') as f:
+#   d = yaml.load(f, Loader=yaml.FullLoader)  # dict
+#   for i, x in enumerate(d['names']):
+#     print(i, x)
