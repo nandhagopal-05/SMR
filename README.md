@@ -172,86 +172,137 @@ python detect.py \
 The current 50-epoch SMR experiment was evaluated on the VisDrone validation split.
 
 
-## Test Results
 
-The trained SMR checkpoint was independently evaluated using the ESOD validation pipeline on the VisDrone validation dataset.
+## Experimental Results
 
-### 1. Detection Performance
+### 1. Training Results
 
-| Evaluation Metric | Result |
+The SMR model was trained for 50 epochs using the VisDrone2019-DET dataset.
+
+The following metrics were obtained during training-time validation.
+
+| Metric | Result |
 |---|---:|
-| Precision (P) | 63.5% |
-| Recall (R) | 55.6% |
+| Training Epochs | 50 |
+| Precision | 63.3% |
+| Recall | 55.1% |
 | mAP@0.5 | 57.5% |
 | mAP@0.5:0.95 | 34.2% |
 
-### 2. Validation Dataset Details
+**Training Configuration:**
 
 | Parameter | Value |
-|---|---:|
+|---|---|
 | Dataset | VisDrone2019-DET |
-| Evaluation split | Validation |
-| Number of images | 548 |
-| Ground-truth objects | 38,759 |
-| Input resolution | 1536 × 1536 |
-| Batch size | 1 |
-| Confidence threshold | 0.001 |
-| NMS IoU threshold | 0.6 |
+| Input Resolution | 1536 × 1536 |
+| Validation Images | 548 |
+| Ground-truth Objects | 38,759 |
+| Model | ESOD-based YOLOv5m + SMR |
 
-### 3. Model Complexity
+**Training Checkpoint:**
+
+```text
+runs/train/SAMIR_full_202611122/weights/best.pt
+```
+
+### 2. Test Results (Independent Validation)
+
+The trained SMR checkpoint was independently evaluated using the ESOD validation pipeline on the VisDrone validation dataset.
+
+**Detection Performance:**
+
+| Metric | Result |
+|---|---:|
+| Precision | 63.5% |
+| Recall | 55.6% |
+| mAP@0.5 | 57.5% |
+| mAP@0.5:0.95 | 34.2% |
+
+**Validation Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Dataset | VisDrone2019-DET |
+| Evaluation Split | Validation |
+| Images | 548 |
+| Ground-truth Objects | 38,759 |
+| Input Resolution | 1536 × 1536 |
+| Batch Size | 1 |
+| Confidence Threshold | 0.001 |
+| NMS IoU Threshold | 0.6 |
+
+**Model Complexity:**
 
 | Parameter | Result |
 |---|---:|
-| Model architecture | ESOD-based YOLOv5m + SMR |
-| Number of layers | 371 |
-| Total parameters | 35,820,148 |
+| Number of Layers | 371 |
+| Parameters | 35,820,148 |
 | GFLOPs | 17.1 |
 
-### 4. Inference Speed
-
-The following measurements were obtained during validation using a batch size of 1 and an input resolution of 1536 × 1536.
+**Inference Speed:**
 
 | Processing Stage | Time |
 |---|---:|
-| Inference | 53.0 ms |
-| Non-Maximum Suppression (NMS) | 15.5 ms |
-| Total | 68.5 ms |
+| Model Inference | 53.0 ms |
+| Non-Maximum Suppression | 15.5 ms |
+| Total Processing Time | 68.5 ms/image |
 
-The measured total processing time was approximately 68.5 ms per image, corresponding to approximately 14.6 images per second under the tested configuration. This is a reciprocal throughput estimate, not a separately benchmarked end-to-end FPS measurement.
+The measured processing time corresponds to approximately 14.6 images per second as a reciprocal latency estimate.
 
-### 5. Training and Independent Validation Comparison
+**Validation Output:**
 
-| Metric | Training-time Validation | Independent Validation |
-|---|---:|---:|
-| Precision | 63.3% | 63.5% |
-| Recall | 55.1% | 55.6% |
-| mAP@0.5 | 57.5% | 57.5% |
-| mAP@0.5:0.95 | 34.2% | 34.2% |
+```text
+runs/test/SMR_validation_202611132/
+```
 
-The independent validation results closely reproduce the metrics obtained during training-time validation. This supports the consistency of the saved checkpoint evaluation.
+The independent validation results closely reproduce the training-time validation metrics, demonstrating consistent evaluation of the saved checkpoint.
 
-### 6. Experimental Interpretation
+### 3. Detection Results
 
-The current experiment demonstrates that the implemented SMR architecture can be trained and evaluated successfully using the VisDrone2019-DET dataset.
+The trained SMR model was also evaluated through single-image inference using the `detect.py` script.
 
-However, these results alone do not establish that SMR outperforms the original ESOD architecture.
+The model successfully generated object detection predictions on an aerial image from the VisDrone dataset.
 
-A controlled baseline experiment is required using:
+**Detection Configuration:**
 
-- The original ESOD architecture without the SMR refinement module.
-- The same VisDrone training and validation splits.
-- Identical input resolution and training settings.
-- The same evaluation thresholds and metrics.
+| Parameter | Value |
+|---|---|
+| Model | Trained SMR checkpoint |
+| Dataset | VisDrone2019-DET |
+| Input Resolution | 1536 × 1536 |
+| Confidence Threshold | 0.25 |
+| NMS IoU Threshold | 0.6 |
+| Batch Size | 1 |
 
-Further ablation experiments will investigate the individual contributions of multi-dilation convolution, scale attention, and residual feature fusion.
+**Detection Command:**
 
-**Validation output directory:**
+```bash
+python detect.py \
+  --weights runs/train/SAMIR_full_202611122/weights/best.pt \
+  --source path/to/image.jpg \
+  --img-size 1536 \
+  --conf-thres 0.25 \
+  --iou-thres 0.6 \
+  --device 0
+```
 
-`runs/test/SMR_validation_202611132/`
+**Qualitative Detection Output:**
 
-**Best model checkpoint:**
+The following image illustrates the predicted bounding boxes and class labels generated by the trained SMR model.
 
-`runs/train/SAMIR_full_202611122/weights/best.pt`
+![SMR Detection Result](docs/images/smr_detection_example.jpg)
+
+*Figure: Example object detection result produced by the trained SMR model on a VisDrone aerial image.*
+
+### 4. Experimental Summary
+
+The experiments demonstrate successful training, independent checkpoint evaluation, and single-image inference using the SMR architecture.
+
+The independent validation achieved 63.5% precision, 55.6% recall, 57.5% mAP@0.5, and 34.2% mAP@0.5:0.95.
+
+A controlled comparison with the original ESOD baseline and further ablation experiments are required to establish the effectiveness of the proposed refinement module.
+
+
 
 
 ## Repository Structure
