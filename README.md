@@ -114,6 +114,10 @@ pip install -r requirements.txt
 
 Use a compatible PyTorch and CUDA environment for GPU training.
 
+## Pretrained Weights
+
+- [x] Please find the pre-trained weights from [Google Drive](https://drive.google.com/drive/folders/1vrEQEg7NHLwdRXiSGU8Buvkw557QAr90?usp=drive_link)
+
 ## Training
 
 Configure the VisDrone dataset paths in:
@@ -171,8 +175,6 @@ python detect.py \
 
 The current 50-epoch SMR experiment was evaluated on the VisDrone validation split.
 
-
-
 ## Experimental Results
 
 ### 1. Training Results
@@ -197,7 +199,7 @@ The following metrics were obtained during training-time validation.
 | Input Resolution | 1536 × 1536 |
 | Validation Images | 548 |
 | Ground-truth Objects | 38,759 |
-| Model | ESOD-based YOLOv5m + SMR |
+| Model | SMR |
 
 **Training Checkpoint:**
 
