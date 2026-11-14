@@ -200,8 +200,10 @@ python train.py \
   --cfg models/cfg/esod/visdrone_yolov5m.yaml \
   --data data/visdrone_clean.yaml \
   --hyp data/hyps/hyp.visdrone.yaml \
-  --weights '' \
+  --weights ./weights/ \
   --epochs 50 \
+  --img-size 1536 \
+  --batch-size 1 \
   --device 0
 ```
 
