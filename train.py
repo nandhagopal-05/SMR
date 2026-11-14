@@ -51,7 +51,7 @@ def train(hyp, opt, device, tb_writer=None):
     wdir.mkdir(parents=True, exist_ok=True)  # make dir
     last = wdir / 'last.pt'
     best = wdir / 'best.pt'
-    results_file = save_dir / 'results.txt'
+    csv_results_file = save_dir / 'results.csv'
 
     # Save run settings
     with open(save_dir / 'hyp.yaml', 'w') as f:
@@ -217,9 +217,24 @@ def train(hyp, opt, device, tb_writer=None):
             if rank in [-1, 0]:
                 print('loaded ema, updates = %d' % ckpt['updates'])
 
-        # Results
-        if opt.resume and ckpt.get('training_results') is not None:
-            results_file.write_text(ckpt['training_results'])  # write results.txt
+        # Restore CSV training history when resuming
+        if opt.resume:
+            if ckpt.get('training_results_csv') is not None:
+                csv_results_file.write_text(
+                    ckpt['training_results_csv'], encoding='utf-8'
+                )
+            elif ckpt.get('training_results') is not None:
+                # Convert legacy whitespace-separated checkpoint history to CSV
+                import csv
+                import io
+                rows = [
+                    line.split()
+                    for line in ckpt['training_results'].splitlines()
+                    if line.strip()
+                ]
+                with csv_results_file.open('w', newline='', encoding='utf-8') as f:
+                    writer = csv.writer(f)
+                    writer.writerows(rows)
 
         # Epochs
         if opt.resume:
@@ -231,6 +246,28 @@ def train(hyp, opt, device, tb_writer=None):
             # epochs += start_epoch  # finetune additional epochs
 
         del ckpt, state_dict
+
+    # Ensure results.csv contains descriptive column headers
+    import csv
+    results_header = [
+        'epoch', 'gpu_mem',
+        'train_box_loss', 'train_obj_loss', 'train_cls_loss',
+        'train_pixl_loss', 'train_area_loss', 'train_dist_loss',
+        'train_total_loss', 'instances', 'img_size',
+        'precision', 'recall', 'mAP_0.5', 'mAP_0.5:0.95',
+        'bestpr', 'occupy',
+        'val_box_loss', 'val_obj_loss', 'val_cls_loss',
+        'val_pixl_loss', 'val_area_loss', 'val_dist_loss'
+    ]
+
+    if not csv_results_file.exists() or csv_results_file.stat().st_size == 0:
+        with csv_results_file.open('w', newline='', encoding='utf-8') as f:
+            csv.writer(f).writerow(results_header)
+    elif not csv_results_file.read_text(encoding='utf-8').startswith('epoch,'):
+        raise RuntimeError(
+            'Existing results.csv has no valid CSV header. '
+            'Back it up and inspect it before continuing.'
+        )
 
     # Image sizes
     gs = max(int(model.stride.max()), 64)  # grid size (max stride)
@@ -447,9 +484,13 @@ def train(hyp, opt, device, tb_writer=None):
                                                  hm_metric=opt.hm_metric,
                                                  is_coco=is_coco)
 
-            # Write
-            with open(results_file, 'a') as f:
-                f.write(s + '%10.4g' * 12 % results + '\n')  # append metrics, val_loss
+            # Write CSV results
+            csv_values = [
+                epoch, mem, *[float(x) for x in mloss],
+                targets.shape[0], imgs.shape[-1], *[float(x) for x in results]
+            ]
+            with csv_results_file.open('a', newline='', encoding='utf-8') as f:
+                csv.writer(f).writerow(csv_values)
 
             # Log
             tags = ['train/box_loss', 'train/obj_loss', 'train/cls_loss',  # train loss
@@ -475,7 +516,7 @@ def train(hyp, opt, device, tb_writer=None):
             if (not opt.nosave) or (final_epoch and not opt.evolve):  # if save
                 ckpt = {'epoch': epoch,
                         'best_fitness': best_fitness,
-                        'training_results': results_file.read_text(),
+                        'training_results_csv': csv_results_file.read_text(encoding='utf-8'),
                         'model': deepcopy(de_parallel(model)).half(),
                         'ema': deepcopy(ema.ema).half(),
                         'updates': ema.updates,
